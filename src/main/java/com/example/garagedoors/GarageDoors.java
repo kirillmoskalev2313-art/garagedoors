@@ -25,6 +25,8 @@ public class GarageDoors {
 
     public static final RegistryObject<Block> DOOR = BLOCKS.register("garage_door", () -> new GarageDoorBlock(
             BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<Block> LEAF = BLOCKS.register("garage_leaf", () -> new GarageLeafBlock(
+            BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion().noLootTable()));
     public static final RegistryObject<Item> DOOR_ITEM = ITEMS.register("garage_door",
             () -> new BlockItem(DOOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<GarageDoorEntity>> DOOR_TILE = TILES.register("garage_door",

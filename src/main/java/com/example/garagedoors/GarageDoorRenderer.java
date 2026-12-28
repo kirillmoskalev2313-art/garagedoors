@@ -17,7 +17,7 @@ public class GarageDoorRenderer implements BlockEntityRenderer<GarageDoorEntity>
         BlockState s = door.getBlockState();
         int x = s.getValue(GarageDoorBlock.X);
         float t = door.progress(partial);
-        float angle = 95F * t * t * (3 - 2 * t);
+        float angle = 90F * t * t * (3 - 2 * t);
         boolean low = x < 2;
         float hinge = low ? -x : 4 - x;
 
@@ -32,6 +32,16 @@ public class GarageDoorRenderer implements BlockEntityRenderer<GarageDoorEntity>
         BlockRenderDispatcher br = Minecraft.getInstance().getBlockRenderer();
         br.getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
                 s, br.getBlockModel(s), 1F, 1F, 1F, light, overlay);
+        if (x >= 2) {
+            float w = door.wicket(partial);
+            BlockState panel = s.setValue(GarageDoorBlock.PANEL, true);
+            float pivot = (57 - 16 * x) / 16F; // петля калитки
+            pose.translate(pivot, 0, 3 / 16F);
+            pose.mulPose(Axis.YP.rotationDegrees(90F * w * w * (3 - 2 * w)));
+            pose.translate(-pivot, 0, -3 / 16F);
+            br.getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
+                    panel, br.getBlockModel(panel), 1F, 1F, 1F, light, overlay);
+        }
         pose.popPose();
     }
 
