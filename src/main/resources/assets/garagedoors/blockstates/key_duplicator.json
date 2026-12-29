@@ -1,7 +1,19 @@
 {
  "variants": {
-  "": {
+  "facing=north": {
    "model": "garagedoors:block/key_duplicator"
+  },
+  "facing=east": {
+   "model": "garagedoors:block/key_duplicator",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "garagedoors:block/key_duplicator",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "garagedoors:block/key_duplicator",
+   "y": 270
   }
  }
 }
