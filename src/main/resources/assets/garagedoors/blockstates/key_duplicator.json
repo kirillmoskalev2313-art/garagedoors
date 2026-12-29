@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "garagedoors:block/key_duplicator"
+  }
+ }
+}

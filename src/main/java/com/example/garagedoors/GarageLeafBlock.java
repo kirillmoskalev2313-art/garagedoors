@@ -17,11 +17,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Невидимый хитбокс открытой створки: по нему можно нажать и закрыть. */
+/** Невидимый хитбокс открытой створки или калитки. */
 public class GarageLeafBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty DEPTH = IntegerProperty.create("depth", 1, 2);
     public static final BooleanProperty HIGH = BooleanProperty.create("high");
+    public static final BooleanProperty WICKET = BooleanProperty.create("wicket");
 
     public GarageLeafBlock(Properties p) {
         super(p);
@@ -29,7 +30,7 @@ public class GarageLeafBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, DEPTH, HIGH);
+        b.add(FACING, DEPTH, HIGH, WICKET);
     }
 
     private static BlockPos hinge(BlockState s, BlockPos pos) {
@@ -38,8 +39,8 @@ public class GarageLeafBlock extends Block {
 
     @Override
     public VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        boolean high = s.getValue(HIGH);
-        return GarageDoorBlock.shape(s.getValue(FACING), high ? 13 : 0, 0, high ? 16 : 3, 16);
+        int x1 = s.getValue(WICKET) ? 6 : s.getValue(HIGH) ? 13 : 0;
+        return GarageDoorBlock.shape(s.getValue(FACING), x1, 0, x1 + 3, 16);
     }
 
     @Override
@@ -72,7 +73,7 @@ public class GarageLeafBlock extends Block {
         BlockState door = level.getBlockState(h);
         if (!level.isClientSide && door.is(GarageDoors.DOOR.get())) {
             door.getBlock().playerWillDestroy(level, h, door, player);
-            level.destroyBlock(h, !player.isCreative()); // предмет не теряется
+            level.destroyBlock(h, !player.isCreative());
         }
         super.playerWillDestroy(level, pos, s, player);
     }

@@ -1,1 +1,7 @@
-{"variants": {"": {"model": "garagedoors:block/part_0_0"}}}
+{
+ "variants": {
+  "": {
+   "model": "garagedoors:block/frame_0_0"
+  }
+ }
+}

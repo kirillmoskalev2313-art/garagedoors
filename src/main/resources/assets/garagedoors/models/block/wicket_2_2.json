@@ -1,1 +1,64 @@
-{"textures": {"out": "garagedoors:block/out_2_2", "in": "garagedoors:block/in_2_2", "edge": "garagedoors:block/edge", "steel": "garagedoors:block/steel", "dark": "garagedoors:block/steel_dark", "particle": "garagedoors:block/edge"}, "elements": [{"from": [9, 0, 0], "to": [16, 9, 3], "faces": {"north": {"texture": "#out"}, "south": {"texture": "#in"}, "east": {"texture": "#edge"}, "west": {"texture": "#edge"}, "up": {"texture": "#edge"}, "down": {"texture": "#edge"}}}]}
+{
+ "textures": {
+  "steel": "garagedoors:block/steel",
+  "dark": "garagedoors:block/dark",
+  "brass": "garagedoors:block/brass",
+  "red": "garagedoors:block/red",
+  "particle": "garagedoors:block/steel",
+  "out": "garagedoors:block/out",
+  "edge": "garagedoors:block/edge",
+  "in": "garagedoors:block/in"
+ },
+ "elements": [
+  {
+   "from": [
+    9,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    9,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#out",
+     "tintindex": 0,
+     "uv": [
+      4.0,
+      1.75,
+      5.75,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "#in",
+     "tintindex": 0,
+     "uv": [
+      10.25,
+      1.75,
+      12.0,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#edge",
+     "tintindex": 0
+    }
+   }
+  }
+ ]
+}

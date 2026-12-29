@@ -1,0 +1,200 @@
+{
+ "textures": {
+  "steel": "garagedoors:block/steel",
+  "dark": "garagedoors:block/dark",
+  "brass": "garagedoors:block/brass",
+  "red": "garagedoors:block/red",
+  "particle": "garagedoors:block/steel",
+  "out": "garagedoors:block/out",
+  "edge": "garagedoors:block/edge",
+  "in": "garagedoors:block/in"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    9,
+    16,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#out",
+     "tintindex": 0,
+     "uv": [
+      5.75,
+      4.0,
+      8.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "#in",
+     "tintindex": 0,
+     "uv": [
+      8.0,
+      4.0,
+      10.25,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#edge",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#edge",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    9,
+    3
+   ],
+   "to": [
+    3,
+    11.5,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    4.5,
+    3
+   ],
+   "to": [
+    3,
+    7,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#dark",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

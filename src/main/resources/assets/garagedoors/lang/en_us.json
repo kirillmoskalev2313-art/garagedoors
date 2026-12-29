@@ -1,3 +1,10 @@
 {
- "block.garagedoors.garage_door": "Garage Door"
+ "block.garagedoors.garage_door": "Garage Door",
+ "block.garagedoors.key_duplicator": "Key Duplicator",
+ "item.garagedoors.padlock": "Padlock",
+ "item.garagedoors.key": "Key",
+ "item.garagedoors.lockpick": "Lockpick",
+ "item.garagedoors.wire_brush": "Wire Brush",
+ "item.garagedoors.paint_brush": "Paint Brush",
+ "itemGroup.garagedoors": "Garage Doors"
 }

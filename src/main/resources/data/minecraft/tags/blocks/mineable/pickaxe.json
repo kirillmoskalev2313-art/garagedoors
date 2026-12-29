@@ -1,5 +1,6 @@
 {
  "values": [
-  "garagedoors:garage_door"
+  "garagedoors:garage_door",
+  "garagedoors:key_duplicator"
  ]
 }

@@ -1,3 +1,10 @@
 {
- "block.garagedoors.garage_door": "\u0413\u0430\u0440\u0430\u0436\u043d\u044b\u0435 \u0432\u043e\u0440\u043e\u0442\u0430"
+ "block.garagedoors.garage_door": "Гаражные ворота",
+ "block.garagedoors.key_duplicator": "Дубликатор ключей",
+ "item.garagedoors.padlock": "Навесной замок",
+ "item.garagedoors.key": "Ключ",
+ "item.garagedoors.lockpick": "Отмычка",
+ "item.garagedoors.wire_brush": "Щётка по металлу",
+ "item.garagedoors.paint_brush": "Кисточка",
+ "itemGroup.garagedoors": "Гаражные ворота"
 }
