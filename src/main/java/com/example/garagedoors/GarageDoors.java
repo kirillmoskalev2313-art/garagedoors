@@ -24,9 +24,9 @@ public class GarageDoors {
     static final DeferredRegister<BlockEntityType<?>> TILES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
 
     public static final RegistryObject<Block> DOOR = BLOCKS.register("garage_door", () -> new GarageDoorBlock(
-            BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion()));
+            BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> LEAF = BLOCKS.register("garage_leaf", () -> new GarageLeafBlock(
-            BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion().noLootTable()));
+            BlockBehaviour.Properties.of().strength(4F, 8F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).noLootTable()));
     public static final RegistryObject<Item> DOOR_ITEM = ITEMS.register("garage_door",
             () -> new BlockItem(DOOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<GarageDoorEntity>> DOOR_TILE = TILES.register("garage_door",

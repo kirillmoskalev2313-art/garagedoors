@@ -72,7 +72,7 @@ public class GarageLeafBlock extends Block {
         BlockState door = level.getBlockState(h);
         if (!level.isClientSide && door.is(GarageDoors.DOOR.get())) {
             door.getBlock().playerWillDestroy(level, h, door, player);
-            level.setBlock(h, Blocks.AIR.defaultBlockState(), 3);
+            level.destroyBlock(h, !player.isCreative()); // предмет не теряется
         }
         super.playerWillDestroy(level, pos, s, player);
     }

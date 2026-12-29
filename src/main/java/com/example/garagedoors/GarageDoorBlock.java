@@ -33,25 +33,26 @@ public class GarageDoorBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final BooleanProperty WICKET = BooleanProperty.create("wicket");
     public static final BooleanProperty PANEL = BooleanProperty.create("panel"); // только для отрисовки калитки
+    public static final BooleanProperty LOCKED = BooleanProperty.create("locked");
     public static final IntegerProperty X = IntegerProperty.create("x", 0, 3);
     public static final IntegerProperty Y = IntegerProperty.create("y", 0, 2);
 
     public GarageDoorBlock(Properties p) {
         super(p);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-                .setValue(OPEN, false).setValue(WICKET, false).setValue(PANEL, false).setValue(X, 0).setValue(Y, 0));
+                .setValue(OPEN, false).setValue(WICKET, false).setValue(PANEL, false).setValue(LOCKED, false).setValue(X, 0).setValue(Y, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, OPEN, WICKET, PANEL, X, Y);
+        b.add(FACING, OPEN, WICKET, PANEL, LOCKED, X, Y);
     }
 
-    private static BlockPos origin(BlockState s, BlockPos pos) {
+    static BlockPos origin(BlockState s, BlockPos pos) {
         return pos.relative(s.getValue(FACING).getClockWise(), -s.getValue(X)).below(s.getValue(Y));
     }
 
-    private static BlockPos part(BlockState s, BlockPos origin, int x, int y) {
+    static BlockPos part(BlockState s, BlockPos origin, int x, int y) {
         return origin.relative(s.getValue(FACING).getClockWise(), x).above(y);
     }
 
@@ -101,17 +102,46 @@ public class GarageDoorBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockPos o = origin(s, pos);
-        int x = s.getValue(X);
-        boolean low = x < 2;
+        boolean low = s.getValue(X) < 2;
         boolean leafOpen = s.getValue(OPEN);
+        Direction out = s.getValue(FACING);
 
-        // калитка: X 41..57 и Y 2..41 в пикселях от левого нижнего угла модели
-        if (!leafOpen && !low && inWicket(s, o, hit)) {
+        double dx = hit.getLocation().x - o.getX();
+        double dz = hit.getLocation().z - o.getZ();
+        double across = switch (out) { case SOUTH -> 1 - dx; case EAST -> dz; case WEST -> 1 - dz; default -> dx; };
+        double depth = switch (out) { case SOUTH -> 1 - dz; case EAST -> 1 - dx; case WEST -> dx; default -> dz; };
+        double px = across * 16, py = (hit.getLocation().y - o.getY()) * 16;
+
+        // замок: только изнутри
+        if (!leafOpen && depth * 16 >= 2.9 && px >= 16 && px <= 36 && py >= 20 && py <= 29) {
+            if (level.getBlockState(part(s, o, 0, 0)).getOptionalValue(OPEN).orElse(false)
+                    || level.getBlockState(part(s, o, 3, 0)).getOptionalValue(OPEN).orElse(false))
+                return message(player, "Сначала закройте обе створки");
+            boolean lock = !s.getValue(LOCKED);
+            for (int i = 0; i < 4; i++)
+                for (int y = 0; y < 3; y++) set(level, part(s, o, i, y), LOCKED, lock);
+            level.playSound(null, pos, lock ? SoundEvents.IRON_TRAPDOOR_CLOSE : SoundEvents.IRON_TRAPDOOR_OPEN,
+                    SoundSource.BLOCKS, 1F, 1.3F);
+            return InteractionResult.CONSUME;
+        }
+
+        // калитка: на закрытой створке и на распахнутой
+        double wx = leafOpen ? 64 + depth * 16 : px;
+        if (!low && wx >= 40.9 && wx <= 57.1 && py >= 2 && py <= 41) {
             boolean open = !s.getValue(WICKET);
-            if (!open)
+            if (open) {
+                for (int y = 0; y < 3; y++) {
+                    boolean free = leafOpen
+                            ? free(level, part(s, o, 2, y).relative(out))
+                            : free(level, part(s, o, 2, y).relative(out, -1))
+                              && free(level, part(s, o, 3, y).relative(out, -1));
+                    if (!free) return message(player, "Калитке что-то мешает");
+                }
+            } else if (!leafOpen) {
                 for (int i = 2; i < 4; i++)
                     for (int y = 0; y < 3; y++)
                         if (blocked(level, s, part(s, o, i, y))) return InteractionResult.CONSUME;
+            }
             for (int i = 2; i < 4; i++)
                 for (int y = 0; y < 3; y++) set(level, part(s, o, i, y), WICKET, open);
             sound(level, pos, open);
@@ -119,17 +149,14 @@ public class GarageDoorBlock extends Block implements EntityBlock {
         }
 
         boolean open = !leafOpen;
+        if (open && s.getValue(LOCKED)) return message(player, "Ворота заперты на замок изнутри");
         int first = low ? 0 : 2;
         int hingeX = low ? 0 : 3;
-        Direction out = s.getValue(FACING);
         for (int y = 0; y < 3; y++) {
             if (open) {
-                for (int d = 1; d <= 2; d++) {
-                    if (!level.getBlockState(part(s, o, hingeX, y).relative(out, d)).canBeReplaced()) {
-                        player.displayClientMessage(Component.literal("Створке мешают блоки снаружи"), true);
-                        return InteractionResult.CONSUME;
-                    }
-                }
+                for (int d = 1; d <= 2; d++)
+                    if (!level.getBlockState(part(s, o, hingeX, y).relative(out, d)).canBeReplaced())
+                        return message(player, "Створке мешают блоки снаружи");
             } else {
                 for (int i = first; i < first + 2; i++)
                     if (blocked(level, s, part(s, o, i, y))) return InteractionResult.CONSUME;
@@ -138,7 +165,7 @@ public class GarageDoorBlock extends Block implements EntityBlock {
         for (int y = 0; y < 3; y++) {
             for (int i = first; i < first + 2; i++) {
                 set(level, part(s, o, i, y), OPEN, open);
-                if (!low) set(level, part(s, o, i, y), WICKET, false);
+                if (!low) set(level, part(s, o, i, y), WICKET, false); // калитка закрывается сама
             }
             for (int d = 1; d <= 2; d++) {
                 BlockPos p = part(s, o, hingeX, y).relative(out, d);
@@ -156,17 +183,14 @@ public class GarageDoorBlock extends Block implements EntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    private static boolean inWicket(BlockState s, BlockPos o, BlockHitResult hit) {
-        double dx = hit.getLocation().x - o.getX();
-        double dz = hit.getLocation().z - o.getZ();
-        double across = switch (s.getValue(FACING)) { // расстояние вдоль ворот в блоках
-            case SOUTH -> 1 - dx;
-            case EAST -> dz;
-            case WEST -> 1 - dz;
-            default -> dx;
-        };
-        double px = across * 16, py = (hit.getLocation().y - o.getY()) * 16;
-        return px >= 40.9 && px <= 57.1 && py >= 2 && py <= 41;
+    private static InteractionResult message(Player player, String text) {
+        player.displayClientMessage(Component.literal(text), true);
+        return InteractionResult.CONSUME;
+    }
+
+    private static boolean free(Level level, BlockPos p) {
+        return level.getBlockState(p).canBeReplaced()
+                && level.getEntitiesOfClass(LivingEntity.class, new AABB(p)).isEmpty();
     }
 
     private void set(Level level, BlockPos p, BooleanProperty property, boolean value) {
@@ -203,6 +227,13 @@ public class GarageDoorBlock extends Block implements EntityBlock {
         Direction f = s.getValue(FACING);
         if (s.getValue(OPEN)) return Shapes.empty();
         int x = s.getValue(X), y = s.getValue(Y);
+        VoxelShape door = doorShape(s, f, x, y);
+        if (y == 1 && x == 1) return Shapes.or(door, shapeY(f, 0, 5, 3, 16, 11, 5));
+        if (y == 1 && x == 2) return Shapes.or(door, shapeY(f, 0, 5, 3, 3, 11, 5));
+        return door;
+    }
+
+    private static VoxelShape doorShape(BlockState s, Direction f, int x, int y) {
         if (s.getValue(WICKET) && x >= 2) {
             int y0 = y == 0 ? 2 : 0, y1 = y == 2 ? 9 : 16;
             int a = x == 2 ? 9 : 0, b = x == 2 ? 16 : 9;
